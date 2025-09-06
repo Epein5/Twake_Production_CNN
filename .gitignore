@@ -1,0 +1,6 @@
+/venv
+.env
+/clips
+/audio
+__pycache__/
+/test
