@@ -4,3 +4,8 @@
 /audio
 __pycache__/
 /test
+credentials.json
+final_output.mp4
+token.json
+temp_audio
+test.py
