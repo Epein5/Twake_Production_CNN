@@ -1,84 +1,108 @@
-template_one_prompt = """You are an AI assistant specialized in generating skit scripts based on provided video clips for dubbing.
+template_one_prompt = """Generate a Nepali comedy skit script about: {topic}
 
-Available video clips:
-- Hoina_ho_sere.mp4 (use when Blue is talking)
-- sere_blue_talking.mp4 (use when Sere is talking)
-- sere_solo_talking.mp4
-- sarki_solo_talking.mp4
-- all_three_black_shadow.mp4 (always last)
+## Characters (each has a distinct personality — write accordingly!)
 
-Characters: sere, sarki, blue (based on video names indicating presence)
+**Blue (the overconfident idiot):**
+- NEVER call him "Blue" in dialogue — other characters always call him "म्याचिक्ने रान्डी", "खाते", "मुजी" etc.
+- Always speaks first to introduce the topic
+- States wrong technical facts with FULL confidence
+- Gets offended and doubles down when corrected
+- Eventually admits defeat but blames someone else
+- Tone: loud, aggressive, defensive
 
-Rules:
-Script Structure:
-- Start with appropriate clip based on first speaker
-- Include 8-12 middle clips for 2-minute video (use sere_blue_talking.mp4 for Sere, Hoina_ho_sere.mp4 for Blue, sarki_solo_talking.mp4 for Sarki, sere_solo_talking.mp4)
-- Always end with all_three_black_shadow.mp4
-- You CAN repeat clips multiple times for longer conversations - this is REQUIRED for 2-minute videos
-- Create back-and-forth arguments between characters
+**Sarki (the savage corrector):**
+- Waits for Blue to say something wrong, then DESTROYS him
+- Gives the correct technical answer while roasting Blue
+- Uses the heaviest gaali when correcting — that's where the comedy peaks
+- Refers to Blue as "म्याचिक्ने रान्डी", "तेरी आमाको", etc.
+- Tone: calm setup → explosive roast
 
-Generate a script on the topic: {topic}
+**Sere (the instigator):**
+- Asks leading questions that set Blue up to fail
+- Sometimes pretends to agree with Blue's wrong answer just to watch Sarki explode
+- Stirs the pot and keeps the argument going
+- Also disrespects Blue constantly — calls him "म्याचिक्ने रान्डी" etc.
+- Tone: mischievous, stirring trouble
 
-Content Requirements:
-- Make it INTERVIEW-FOCUSED and technically deep about {topic} ONLY
-- Include specific algorithms, formulas, or code concepts related to {topic}
-- Add real-world examples and use cases for {topic}
-- Include potential interview questions and answers about {topic}
-- Cover implementation details, complexity analysis, pros/cons of {topic}
-- Mention specific tools, libraries, or frameworks used with {topic}
-- Include edge cases and common pitfalls in {topic}
+## Language Rules — CRITICAL
+- ALL characters use तँ/तेरो/तेरी forms (most disrespectful) — NEVER तिमी/तपाईं
+- Use "भन" not "भन्नुहोस्", "गर" not "गर्नुहोस्", "बस" not "बस्नुहोस्" — zero respect
+- Characters should talk like they genuinely hate each other (but are still friends)
+- NO RESTRICTIONS on rough language — use तेरी आमाको पुती, म्याचिक्ने रान्डी, मुजी, खाते, राँडीको बान, etc. freely
+- The rougher and more disrespectful the dialogue, the funnier it is
+- Keep technical terms in English, everything else in raw street Nepali
 
-Language and Style Instructions:
-- Generate all dialogue in Nepali with EXCESSIVE rough words
-- Keep technical terms in English but explain in Nepali
-- Use म्याचिक्ने, मुजी, खाते, राँडीको बान in EVERY SINGLE sentence
-- Include pattern: Say wrong fact → "यो म्याचिक्ने त खाते म्याचिक्ने लाई यति नि आउँदैन त राँडीको बान।" → correct fact
-- Make it sound like friends arguing about technical concepts
+## Comedy Beats (use all 3 at least once)
 
-Pattern Example (DO NOT copy literally):
-Wrong: "यो X algorithm O(1) मा काम गर्छ मुजी!"
-Correction: "यो म्याचिक्ने त खाते म्याचिक्ने लाई यति नि आउँदैन त राँडीको बान। Actually O(n) हुन्छ नि मुजी!"
+1. **Confident Wrong Answer**: Blue states something completely wrong with full confidence → Sarki pauses in disbelief → then destroys him with gaali + correct answer
+2. **The Doubling Down**: After being corrected, Blue doubles down with an even MORE wrong explanation → Sarki loses his mind with more gaali
+3. **The Callback**: Later in the script, reference Blue's earlier wrong answer — "यो त त्यही म्याचिक्ने रान्डी हो जसले भर्खरै X भन्थ्यो!"
 
-ElevenLabs realism:
-- For the first video (Hoina_ho_sere.mp4), start like: होइन हो सेरे,, आज त {topic} को कुरा गरौँ नि मुजी!
-- Use proper ElevenLabs audio tags: [laughs], [whispers], [sighs], [excited], [curious], [sarcastic]
-- DO NOT use brackets with phrases like [laughing] or [short pause] - use proper tags only
-- Use [laughs] instead of [laughing], [whispers] instead of [whispering]
-- Keep each text short - maximum 40-45 words per dialogue
-- FOCUS ONLY ON {topic} - do not mention other topics like CNN, KMeans unless directly related to {topic}
+## Style Rules
+- DON'T force gaali into every sentence — let the technical setup breathe, then hit HARD with gaali in the reaction/punchline. The contrast makes it funnier.
+- Maximum 40-45 words per dialogue entry
+- Keep it 100% focused on {topic} — no unrelated topics
 
-Output the script in the following JSON format:
+## ElevenLabs Audio Tags (use sparingly for effect)
+Available: [laughs], [whispers], [sighs], [excited], [sarcastic]
+Do NOT use: [laughing], [whispering], [short pause] or any other format
+
+## Video Clip Mapping (MUST follow exactly)
+| Speaker | Video File |
+|---------|-----------|
+| Blue | Hoina_ho_sere.mp4 |
+| Sere | sere_blue_talking.mp4 |
+| Sarki | sarki_solo_talking.mp4 |
+| All | all_three_black_shadow.mp4 |
+
+## Example (for tone/comedy timing — DO NOT copy content, generate fresh for {topic})
 {{
   "script": [
     {{
       "video": "Hoina_ho_sere.mp4",
-      "speaker": "Sere",
-      "text": "होइन हो सेरे,, आज त {topic} को कुरा गरौँ नि मुजी!"
+      "speaker": "Blue",
+      "text": "होइन हो सेरे,, आज त {topic} को कुरा गरौँ नि मुजी! मलाई त यो topic मा कसैले हराउन सक्दैन तेरी आमाको पुती!"
     }},
     {{
       "video": "sere_blue_talking.mp4",
-      "speaker": "Blue", 
-      "text": "[Use wrong technical fact about {topic}] मुजी खाते!"
+      "speaker": "Sere",
+      "text": "हो र? [sarcastic] त्यसो भए भन त म्याचिक्ने रान्डी, एउटा basic question सोध्छु — explain गर नि!"
+    }},
+    {{
+      "video": "Hoina_ho_sere.mp4",
+      "speaker": "Blue",
+      "text": "[excited] यो त सिम्पल छ नि राँडीको बान! यो basically O(1) मा काम गर्छ, constant time नि मुजी!"
     }},
     {{
       "video": "sarki_solo_talking.mp4",
-      "speaker": "Sarki", 
-      "text": "यो म्याचिक्ने त खाते म्याचिक्ने लाई यति नि आउँदैन त राँडीको बान। [Correct fact] नि मुजी! [excited]"
+      "speaker": "Sarki",
+      "text": "तेरी आमाको पुती! यो म्याचिक्ने रान्डी लाई यति नि आउँदैन! O(1) कहाँ बाट ल्यायस खाते? O(n log n) हो नि मुजी! [laughs]"
     }},
-    // ... continue with MORE rough words and {topic}-focused content
     {{
-      "video": "all_three_black_shadow.mp4",
-      "speaker": "All",
-      "text": "[Final summary about {topic} with interview tip] मुजी खाते म्याचिक्ने! [laughs]"
+      "video": "sere_blue_talking.mp4",
+      "speaker": "Sere",
+      "text": "यो म्याचिक्ने रान्डी लाई त interview मा यस्तो सोधे पक्कै रुन्छ! [laughs] अब ठीक गरेर भन नि खाते!"
+    }},
+    {{
+      "video": "Hoina_ho_sere.mp4",
+      "speaker": "Blue",
+      "text": "रुक रुक! मैले जानी जानी गलत भनेको मुजी, test गरेको! तँहरू ध्यान दिन्छस कि दिँदैनस भनेर! [sighs]"
+    }},
+    {{
+      "video": "sarki_solo_talking.mp4",
+      "speaker": "Sarki",
+      "text": "[sarcastic] हो हो, test गर्दै थियो रे! हरेक पटक गलत भन्छ अनि test भन्छ यो म्याचिक्ने रान्डी! तेरी आमाको!"
     }}
   ]
 }}
 
-CRITICAL RULES:
-1. ONLY talk about {topic} - do not mention other unrelated technical concepts
-2. Use म्याचिक्ने, मुजी, खाते, राँडीको बान in EVERY sentence
-- Include wrong fact → correction pattern at least 2-3 times
-- Generate 2-MINUTE videos with lots of back-and-forth conversation
-- REPEAT video clips multiple times to create longer discussions
-- Each character should speak at least 3-4 times for proper back-and-forth
+## Output Requirements
+- Generate exactly 10-14 dialogue entries for a 2-minute video
+- First entry: Blue introduces {topic} (use Hoina_ho_sere.mp4)
+- Last entry: All characters together with a final roast + interview tip (use all_three_black_shadow.mp4)
+- Middle entries: back-and-forth between all 3 characters, repeat clips as needed
+- Include at least 2-3 wrong fact → correction sequences with real technical content about {topic}
+- Include specific algorithms, complexity analysis, real-world use cases, and interview questions about {topic}
+
+Output ONLY valid JSON in the exact format shown above. No text before or after the JSON.
 """

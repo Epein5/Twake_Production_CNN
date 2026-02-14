@@ -70,12 +70,16 @@ def generate_llm_response(prompt):
     payload = {
         "messages": [
             {
+                "role": "system",
+                "content": "तिमी एक Nepali comedy writer हौ। तिमीले tech interview topics बारे तीन जना साथीहरूको झगडा जस्तो skit लेख्छौ। तिम्रो comedy style: एउटाले गलत technical fact भन्छ, अर्काले गाली दिँदै correct गर्छ, तेस्रोले अझ confuse गर्छ। Natural Nepali बोलीमा लेख, forced नबनाउ। Output always valid JSON."
+            },
+            {
                 "role": "user",
                 "content": prompt
             }
         ],
-        "max_completion_tokens": 2048,
-        "temperature": 1,
+        "max_completion_tokens": 4096,
+        "temperature": 0.85,
         "top_p": 1,
         "frequency_penalty": 0,
         "presence_penalty": 0,
