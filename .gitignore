@@ -1,7 +1,7 @@
 /venv
 .env
 /clips
-/audio
+# /audio  # tracked for CI - background_music.mp3 needed
 __pycache__/
 /test
 credentials.json

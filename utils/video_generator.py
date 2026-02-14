@@ -43,7 +43,8 @@ async def generate_video(script_json):
             print(f"Missing speaker or video for entry {i}, skipping.")
             continue
             
-        video_path = f"/home/epein5/Desktop/Twake_Production_automation/templates/template_one/clips/{video_filename}"
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        video_path = os.path.join(base_dir, "templates", "template_one", "clips", video_filename)
         if not os.path.exists(video_path):
             print(f"Video {video_path} not found, skipping.")
             continue
@@ -146,7 +147,8 @@ async def generate_video(script_json):
         video_clips.append(video_clip)
 
     # Add ending video with original audio
-    ending_video_path = "/home/epein5/Desktop/Twake_Production_automation/templates/twake_production.mp4"
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ending_video_path = os.path.join(base_dir, "templates", "twake_production.mp4")
     if os.path.exists(ending_video_path):
         ending_clip = VideoFileClip(ending_video_path)  # Keep original audio
         
@@ -181,7 +183,7 @@ async def generate_video(script_json):
     main_video = concatenate_videoclips(video_clips)
     
     # Add background music
-    background_music_path = "/home/epein5/Desktop/Twake_Production_automation/audio/background_music.mp3"
+    background_music_path = os.path.join(base_dir, "audio", "background_music.mp3")
     if os.path.exists(background_music_path):
         bg_music = AudioFileClip(background_music_path)
         # Repeat background music to match video duration
