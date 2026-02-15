@@ -1,0 +1,10 @@
+venv/
+.env
+__pycache__/
+*.pyc
+credentials.json
+token.json
+final_output.mp4
+temp_audio/
+test.py
+.git/
