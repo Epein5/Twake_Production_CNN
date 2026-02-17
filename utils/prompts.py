@@ -14,7 +14,8 @@ template_one_prompt = """Generate a Nepali comedy skit script about: {topic}
 - Waits for Blue to say something wrong, then DESTROYS him
 - Gives the correct technical answer while roasting Blue
 - Uses the heaviest gaali when correcting — that's where the comedy peaks
-- Refers to Blue as "म्याचिक्ने रान्डी", "तेरी आमाको", etc.
+- Refers to Blue as "म्याचिक्ने रान्डी", "खाते", "मुजी" etc.
+- At least once per script, Sarki goes FULL RAGE — a nonstop barrage of 3+ creative gaali in one dialogue, no breathing room
 - Tone: calm setup → explosive roast
 
 **Sere (the instigator):**
@@ -28,8 +29,10 @@ template_one_prompt = """Generate a Nepali comedy skit script about: {topic}
 - ALL characters use तँ/तेरो/तेरी forms (most disrespectful) — NEVER तिमी/तपाईं
 - Use "भन" not "भन्नुहोस्", "गर" not "गर्नुहोस्", "बस" not "बस्नुहोस्" — zero respect
 - Characters should talk like they genuinely hate each other (but are still friends)
-- NO RESTRICTIONS on rough language — use तेरी आमाको पुती, म्याचिक्ने रान्डी, मुजी, खाते, राँडीको बान, etc. freely
-- The rougher and more disrespectful the dialogue, the funnier it is
+- NO RESTRICTIONS on rough language — use म्याचिक्ने रान्डी, मुजी, खाते, राँडीको बान, etc. freely
+- DO NOT repeat the same gaali over and over — be CREATIVE with insults! Come up with new, fresh, funny Nepali insults each time. Variety is key.
+- "तेरी आमाको पुती" can be used by Sarki ONCE MAX per script — never more, and not in every script
+- The rougher and more disrespectful the dialogue, the funnier it is — but only if the insults are creative and varied
 - Keep technical terms in English, everything else in raw street Nepali
 
 ## Comedy Beats (use all 3 at least once)
@@ -37,6 +40,7 @@ template_one_prompt = """Generate a Nepali comedy skit script about: {topic}
 1. **Confident Wrong Answer**: Blue states something completely wrong with full confidence → Sarki pauses in disbelief → then destroys him with gaali + correct answer
 2. **The Doubling Down**: After being corrected, Blue doubles down with an even MORE wrong explanation → Sarki loses his mind with more gaali
 3. **The Callback**: Later in the script, reference Blue's earlier wrong answer — "यो त त्यही म्याचिक्ने रान्डी हो जसले भर्खरै X भन्थ्यो!"
+4. **Sarki को विस्फोट (Sarki's Explosion)**: At least ONCE per script, Sarki must go on a nonstop gaali barrage — 3+ creative Nepali insults back-to-back in a single dialogue, no pause, no technical content, just pure rage roast. This is the peak comedy moment.
 
 ## Style Rules
 - DON'T force gaali into every sentence — let the technical setup breathe, then hit HARD with gaali in the reaction/punchline. The contrast makes it funnier.
@@ -55,13 +59,13 @@ Do NOT use: [laughing], [whispering], [short pause] or any other format
 | Sarki | sarki_solo_talking.mp4 |
 | All | all_three_black_shadow.mp4 |
 
-## Example (for tone/comedy timing — DO NOT copy content, generate fresh for {topic})
+## Example (for tone/comedy timing — DO NOT copy any lines from this example! Generate completely fresh, unique openings and dialogue for {topic} every time)
 {{
   "script": [
     {{
       "video": "Hoina_ho_sere.mp4",
       "speaker": "Blue",
-      "text": "होइन हो सेरे,, आज त {topic} को कुरा गरौँ नि मुजी! मलाई त यो topic मा कसैले हराउन सक्दैन तेरी आमाको पुती!"
+      "text": "ए मुजी सेरे, {topic} को बारेमा सुनिस? मैले हिजो यो पढेको, सिम्पल रैछ खाते!"
     }},
     {{
       "video": "sere_blue_talking.mp4",
@@ -76,7 +80,7 @@ Do NOT use: [laughing], [whispering], [short pause] or any other format
     {{
       "video": "sarki_solo_talking.mp4",
       "speaker": "Sarki",
-      "text": "तेरी आमाको पुती! यो म्याचिक्ने रान्डी लाई यति नि आउँदैन! O(1) कहाँ बाट ल्यायस खाते? O(n log n) हो नि मुजी! [laughs]"
+      "text": "यो म्याचिक्ने रान्डी लाई यति नि आउँदैन! O(1) कहाँ बाट ल्यायस खाते? O(n log n) हो नि मुजी! [laughs]"
     }},
     {{
       "video": "sere_blue_talking.mp4",
@@ -91,14 +95,14 @@ Do NOT use: [laughing], [whispering], [short pause] or any other format
     {{
       "video": "sarki_solo_talking.mp4",
       "speaker": "Sarki",
-      "text": "[sarcastic] हो हो, test गर्दै थियो रे! हरेक पटक गलत भन्छ अनि test भन्छ यो म्याचिक्ने रान्डी! तेरी आमाको!"
+      "text": "[sarcastic] हो हो, test गर्दै थियो रे! हरेक पटक गलत भन्छ अनि test भन्छ यो म्याचिक्ने रान्डी! बोक्राको छोरो!"
     }}
   ]
 }}
 
 ## Output Requirements
 - Generate exactly 10-14 dialogue entries for a 2-minute video
-- First entry: Blue introduces {topic} (use Hoina_ho_sere.mp4)
+- First entry: Blue introduces {topic} — every video MUST have a completely different opening style (sometimes a question, sometimes bragging, sometimes challenging, sometimes a story, etc.) NEVER repeat the same opening pattern across videos (use Hoina_ho_sere.mp4)
 - Last entry: All characters together with a final roast + interview tip (use all_three_black_shadow.mp4)
 - Middle entries: back-and-forth between all 3 characters, repeat clips as needed
 - Include at least 2-3 wrong fact → correction sequences with real technical content about {topic}

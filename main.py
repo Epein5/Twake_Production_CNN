@@ -9,7 +9,7 @@ scheduler = AsyncIOScheduler()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Add the daily job (runs at 5:01 every day)
-    scheduler.add_job(daily_function, CronTrigger(hour=18, minute=30))
+    scheduler.add_job(daily_function, CronTrigger(hour=22, minute=28))
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -18,7 +18,9 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/run-daily")
 async def run_daily():
+    print("Manually triggering daily function...")
     await daily_function()
+    
     return {"message": "Daily function executed"}
 
 # Your other endpoints here...

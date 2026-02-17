@@ -22,9 +22,9 @@ async def generate_video(script_json):
         timeout=60  # Increase timeout to 60 seconds
     )
     voice_map = {
-        "Sere": settings.SHIVANK_ID,
+        "Sere": settings.JEET_ID,
         "Sarki": settings.SRIKANT_ID,
-        "Blue": settings.JEET_ID
+        "Blue": settings.SHIVANK_ID
     }
     video_map = {
         "Sere": "Hoina_ho_sere.mp4",
