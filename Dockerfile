@@ -13,8 +13,15 @@ RUN apt-get update \
 COPY requirements.txt /app/requirements.txt
 RUN pip install -r /app/requirements.txt
 
-# Force rebuild - video files updated
 COPY . /app
+
+# Re-encode all video clips to ensure ffmpeg/MoviePy compatibility
+RUN for f in /app/templates/template_one/clips/*.mp4 /app/templates/*.mp4; do \
+	if [ -f "$f" ]; then \
+		ffmpeg -y -i "$f" -c:v libx264 -profile:v baseline -pix_fmt yuv420p -c:a aac -movflags +faststart "${f}.tmp" \
+		&& mv "${f}.tmp" "$f"; \
+	fi; \
+	done
 
 EXPOSE 8001
 
