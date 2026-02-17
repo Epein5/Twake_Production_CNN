@@ -115,46 +115,50 @@ def _concatenate_with_ffmpeg(segment_files, output_path, bg_music_path=None):
     scale_filter = "scale=1280:720:force_original_aspect_ratio=increase,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
 
     if bg_music_path and os.path.exists(bg_music_path):
-        # Concatenate + upscale + mix background music in one pass
-        concat_temp = output_path + ".concat.mp4"
-        # Step 1: concat and upscale
-        subprocess.run(
-            [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-             "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
-             "-c:a", "aac", concat_temp],
-            capture_output=True, text=True, timeout=600
-        )
-        # Step 2: mix background music
+        # Concat + upscale + mix background music in ONE ffmpeg command
         result = subprocess.run(
-            [ffmpeg_exe, "-y", "-i", concat_temp, "-stream_loop", "-1", "-i", bg_music_path,
-             "-filter_complex", "[1:a]volume=0.1[bg];[0:a][bg]amix=inputs=2:duration=first[out]",
-             "-map", "0:v", "-map", "[out]",
-             "-c:v", "copy", "-c:a", "aac", "-shortest",
+            [ffmpeg_exe, "-y",
+             "-f", "concat", "-safe", "0", "-i", concat_list,
+             "-stream_loop", "-1", "-i", bg_music_path,
+             "-filter_complex",
+             f"[0:v]{scale_filter}[v];[1:a]volume=0.1[bg];[0:a][bg]amix=inputs=2:duration=first[a]",
+             "-map", "[v]", "-map", "[a]",
+             "-c:v", "libx264", "-preset", "fast",
+             "-c:a", "aac", "-shortest",
              output_path],
             capture_output=True, text=True, timeout=600
         )
-        if os.path.exists(concat_temp):
-            os.remove(concat_temp)
-        if result.returncode != 0:
-            print(f"Background music mix failed: {result.stderr[-300:]}")
+        if result.returncode != 0 or not os.path.exists(output_path) or os.path.getsize(output_path) < 1000:
+            print(f"Background music mix failed (rc={result.returncode}): {result.stderr[-500:]}")
+            print("Falling back to concat without background music...")
             if os.path.exists(output_path):
                 os.remove(output_path)
-            subprocess.run(
+            result2 = subprocess.run(
                 [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
                  "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
                  "-c:a", "aac", output_path],
                 capture_output=True, text=True, timeout=600
             )
+            if result2.returncode != 0:
+                print(f"Fallback concat also failed (rc={result2.returncode}): {result2.stderr[-500:]}")
     else:
-        subprocess.run(
+        result = subprocess.run(
             [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
              "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
              "-c:a", "aac", output_path],
             capture_output=True, text=True, timeout=600
         )
+        if result.returncode != 0:
+            print(f"Concat failed (rc={result.returncode}): {result.stderr[-500:]}")
 
     os.remove(concat_list)
-    return os.path.exists(output_path)
+    exists = os.path.exists(output_path) and os.path.getsize(output_path) > 1000
+    if exists:
+        size_mb = os.path.getsize(output_path) / (1024 * 1024)
+        print(f"Output video: {size_mb:.1f} MB")
+    else:
+        print(f"ERROR: Output video is missing or empty!")
+    return exists
 
 
 async def generate_video(script_json):
@@ -266,10 +270,8 @@ async def generate_video(script_json):
     success = _concatenate_with_ffmpeg(segment_files, temp_video_path, background_music_path)
 
     if not success:
-        print("Failed to concatenate video segments.")
+        print("Failed to concatenate video segments. Check ffmpeg errors above.")
         return None
-
-    print("Video concatenation complete.")
 
     # Cleanup segment temp files
     for seg in segment_files:
