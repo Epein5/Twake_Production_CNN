@@ -69,16 +69,11 @@ def ensure_clips_compatible():
 
 
 def _process_single_segment(video_path, audio_file, segment_index, temp_dir):
-    """Process one video+audio segment: load, upscale, sync duration, write to temp file, close everything."""
+    """Process one video+audio segment: load, sync duration, write to temp file, close everything.
+    No upscaling here — done at final concat to save memory."""
     segment_path = os.path.join(temp_dir, f"segment_{segment_index:03d}.mp4")
 
     video_clip = VideoFileClip(video_path).without_audio()
-
-    # Upscale to minimum 720p
-    if video_clip.h < 720 or video_clip.w < 1280:
-        scale = max(720 / video_clip.h, 1280 / video_clip.w)
-        video_clip = video_clip.resized((int(video_clip.w * scale), int(video_clip.h * scale)))
-        print(f"Upscaled video from {video_clip.w}x{video_clip.h} (segment {segment_index})")
 
     if audio_file:
         audio_clip = AudioFileClip(audio_file)
@@ -96,15 +91,10 @@ def _process_single_segment(video_path, audio_file, segment_index, temp_dir):
 
 
 def _process_ending_segment(video_path, segment_index, temp_dir):
-    """Process ending video (keeps original audio)."""
+    """Process ending video (keeps original audio). No upscaling here."""
     segment_path = os.path.join(temp_dir, f"segment_{segment_index:03d}.mp4")
 
     video_clip = VideoFileClip(video_path)
-
-    if video_clip.h < 720 or video_clip.w < 1280:
-        scale = max(720 / video_clip.h, 1280 / video_clip.w)
-        video_clip = video_clip.resized((int(video_clip.w * scale), int(video_clip.h * scale)))
-
     video_clip.write_videofile(segment_path, fps=24, logger=None)
     video_clip.close()
     print(f"Ending segment written")
@@ -121,13 +111,17 @@ def _concatenate_with_ffmpeg(segment_files, output_path, bg_music_path=None):
         for seg in segment_files:
             f.write(f"file '{seg}'\n")
 
+    # Upscale filter to 720p minimum
+    scale_filter = "scale=1280:720:force_original_aspect_ratio=increase,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
+
     if bg_music_path and os.path.exists(bg_music_path):
-        # Concatenate video then mix background music at 10% volume
+        # Concatenate + upscale + mix background music in one pass
         concat_temp = output_path + ".concat.mp4"
-        # Step 1: concat segments
+        # Step 1: concat and upscale
         subprocess.run(
             [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-             "-c", "copy", concat_temp],
+             "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
+             "-c:a", "aac", concat_temp],
             capture_output=True, text=True, timeout=600
         )
         # Step 2: mix background music
@@ -143,18 +137,19 @@ def _concatenate_with_ffmpeg(segment_files, output_path, bg_music_path=None):
             os.remove(concat_temp)
         if result.returncode != 0:
             print(f"Background music mix failed: {result.stderr[-300:]}")
-            # Fallback: just use concat without music
             if os.path.exists(output_path):
                 os.remove(output_path)
             subprocess.run(
                 [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-                 "-c", "copy", output_path],
+                 "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
+                 "-c:a", "aac", output_path],
                 capture_output=True, text=True, timeout=600
             )
     else:
         subprocess.run(
             [ffmpeg_exe, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-             "-c", "copy", output_path],
+             "-vf", scale_filter, "-c:v", "libx264", "-preset", "fast",
+             "-c:a", "aac", output_path],
             capture_output=True, text=True, timeout=600
         )
 
