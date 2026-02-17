@@ -1,6 +1,8 @@
 import json
 import os
+import glob
 import asyncio
+import subprocess
 import tempfile
 from elevenlabs.client import ElevenLabs
 from moviepy import VideoFileClip, AudioFileClip, concatenate_videoclips, CompositeAudioClip
@@ -8,7 +10,48 @@ from pydub import AudioSegment
 from config import settings
 from utils.drive_upload import upload_video_to_drive
 
+_clips_reencoded = False
+
+def ensure_clips_compatible():
+    """Re-encode all video clips to baseline h264 on first run (fixes Docker/Railway compatibility)."""
+    global _clips_reencoded
+    if _clips_reencoded:
+        return
+
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    clip_dirs = [
+        os.path.join(base_dir, "templates", "template_one", "clips"),
+        os.path.join(base_dir, "templates"),
+    ]
+
+    for clip_dir in clip_dirs:
+        for mp4_file in glob.glob(os.path.join(clip_dir, "*.mp4")):
+            reenc_file = mp4_file.replace(".mp4", "_reenc.mp4")
+            try:
+                result = subprocess.run(
+                    ["ffmpeg", "-y", "-i", mp4_file,
+                     "-c:v", "libx264", "-profile:v", "baseline",
+                     "-pix_fmt", "yuv420p", "-c:a", "aac",
+                     "-movflags", "+faststart", reenc_file],
+                    capture_output=True, text=True, timeout=60
+                )
+                if result.returncode == 0:
+                    os.replace(reenc_file, mp4_file)
+                    print(f"Re-encoded: {os.path.basename(mp4_file)}")
+                else:
+                    print(f"Re-encode failed for {os.path.basename(mp4_file)}: {result.stderr[-200:]}")
+                    if os.path.exists(reenc_file):
+                        os.remove(reenc_file)
+            except Exception as e:
+                print(f"Re-encode error for {os.path.basename(mp4_file)}: {e}")
+                if os.path.exists(reenc_file):
+                    os.remove(reenc_file)
+
+    _clips_reencoded = True
+    print("Clip re-encoding complete.")
+
 async def generate_video(script_json):
+    ensure_clips_compatible()
     try:
         script = json.loads(script_json)["script"]
     except (json.JSONDecodeError, KeyError) as e:
