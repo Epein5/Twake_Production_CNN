@@ -13,6 +13,7 @@ RUN apt-get update \
 COPY requirements.txt /app/requirements.txt
 RUN pip install -r /app/requirements.txt
 
+# Force rebuild - video files updated
 COPY . /app
 
 EXPOSE 8001
