@@ -4,6 +4,7 @@ import glob
 import asyncio
 import subprocess
 import tempfile
+import imageio_ffmpeg
 from elevenlabs.client import ElevenLabs
 from moviepy import VideoFileClip, AudioFileClip, concatenate_videoclips, CompositeAudioClip
 from pydub import AudioSegment
@@ -18,6 +19,10 @@ def ensure_clips_compatible():
     if _clips_reencoded:
         return
 
+    # Use the same ffmpeg binary that MoviePy uses
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    print(f"Using ffmpeg: {ffmpeg_exe}")
+
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     clip_dirs = [
         os.path.join(base_dir, "templates", "template_one", "clips"),
@@ -29,7 +34,7 @@ def ensure_clips_compatible():
             reenc_file = mp4_file.replace(".mp4", "_reenc.mp4")
             try:
                 result = subprocess.run(
-                    ["ffmpeg", "-y", "-i", mp4_file,
+                    [ffmpeg_exe, "-y", "-i", mp4_file,
                      "-c:v", "libx264", "-profile:v", "baseline",
                      "-pix_fmt", "yuv420p", "-c:a", "aac",
                      "-movflags", "+faststart", reenc_file],
