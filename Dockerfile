@@ -18,8 +18,9 @@ COPY . /app
 # Re-encode all video clips to ensure ffmpeg/MoviePy compatibility
 RUN for f in /app/templates/template_one/clips/*.mp4 /app/templates/*.mp4; do \
 	if [ -f "$f" ]; then \
-		ffmpeg -y -i "$f" -c:v libx264 -profile:v baseline -pix_fmt yuv420p -c:a aac -movflags +faststart "${f}.tmp" \
-		&& mv "${f}.tmp" "$f"; \
+		tmpf="${f%.mp4}_reenc.mp4" \
+		&& ffmpeg -y -i "$f" -c:v libx264 -profile:v baseline -pix_fmt yuv420p -c:a aac -movflags +faststart "$tmpf" \
+		&& mv "$tmpf" "$f"; \
 	fi; \
 	done
 
