@@ -9,7 +9,7 @@ scheduler = AsyncIOScheduler()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Add the daily job (runs at 5:01 every day)
-    scheduler.add_job(daily_function, CronTrigger(hour=0, minute=01))
+    scheduler.add_job(daily_function, CronTrigger(hour=0, minute=10))
     scheduler.start()
     yield
     scheduler.shutdown()
