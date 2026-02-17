@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: twake-production-automation
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    restart: unless-stopped
